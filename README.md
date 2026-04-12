@@ -29,7 +29,7 @@ GeoRTM is a Python-based graphical user interface (GUI) application for simulati
 ### Setup
 ```bash
 # Clone the repository
-git clone https://github.com/AnandSathyan/GeoRTM.git
+git clone https://github.com/ananducontact-alt/GeoRTM.git
 cd GeoRTM
 
 # Install dependencies
