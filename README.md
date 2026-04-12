@@ -1,4 +1,4 @@
-# GeoRTM v3.0
+# GeoRTM
 
 **An open-source reactive transport simulator for CO₂ mineral carbonation across diverse lithologies.**
 
