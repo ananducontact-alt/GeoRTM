@@ -262,6 +262,17 @@ class RTMCarbonationEngine:
         total_wt = sum(mineral_wt.values()) + 1e-10
         mineral_frac = {m: wt / total_wt for m, wt in mineral_wt.items()}
 
+        # Maficity: continuous 0→1 index replacing discrete rock classification.
+        # 0.0 = pure felsic, 0.33 = intermediate, 0.67 = mafic, 1.0 = ultramafic.
+        # Driven by ACTUAL chemistry (SiO2 + MgO), not arbitrary cutoffs.
+        sio2_wt = om.get('SiO2', 0) * 60.08  # back to wt%
+        mgo_wt = om.get('MgO', 0) * 40.30
+        # SiO2-based: linearly maps 75%→0.0, 40%→1.0
+        m_si = max(0.0, min(1.0, (75 - sio2_wt) / 35.0))
+        # MgO boost: high MgO pushes toward ultramafic
+        m_mg = max(0.0, min(1.0, mgo_wt / 35.0))
+        maficity = min(1.0, 0.7 * m_si + 0.3 * m_mg)
+
         return mineral_frac, {
             'Fe_Mg_ratio': total_Fe / (total_Fe + Mg + 1e-10),
             'Ca_Mg_ratio': Ca / (Ca + Mg + 1e-10),
@@ -270,6 +281,7 @@ class RTMCarbonationEngine:
             'total_Al': Al, 'Na_K_total': Na + K,
             'total_divalent': total_divalent,
             'rock_type': rock_type,
+            'maficity': maficity,  # 0=felsic, 1=ultramafic (continuous)
         }
 
     def calculate_mineral_fractions(self, xrf: Dict[str, float]) -> tuple:
@@ -520,35 +532,32 @@ class RTMCarbonationEngine:
     # ================================================================
     #                      pH EVOLUTION
     # ================================================================
-    def simulate_ph(self, pressure, time, ratios):
+    def simulate_ph(self, pressure, time, ratios, temp_factor=1.0):
         """
         Three-phase pH model with ABSOLUTE timing (years):
           Phase 1: Rapid acidification    0 → ~0.3 yr
           Phase 2: Recovery (buffering)   0.3 → ~2.5 yr
           Phase 3: Long-term stabilisation 2.5+ yr
-        Matches PHREEQC Sung Valley reference curves.
+        Temperature effect: higher T → faster dissolution → faster pH recovery,
+        and slightly lower pH_min (more CO2 solubility at moderate T).
         """
         Fe_Mg = ratios['Fe_Mg_ratio']
         Ca_r = ratios['Ca_ratio']
-        rock = ratios.get('rock_type', 'mafic')
+        # Continuous maficity index (0=felsic, 1=ultramafic) replaces
+        # discrete rock_type lookups — no artificial classification cliffs.
+        M = ratios.get('maficity', 0.67)
 
-        # pH minimum depends on rock composition + CO2 pressure
-        # At 10 bar CO2, pure carbonic acid gives pH ~3.5-4.1 (field: 4.1)
-        base = {'ultramafic': 6.0 - 0.5*Fe_Mg,
-                'mafic': 6.2 - 0.5*Fe_Mg + 0.4*Ca_r,
-                'intermediate': 6.5 - 0.3*Fe_Mg + 0.3*Ca_r,
-                'felsic': 6.8 - 0.2*Fe_Mg + 0.2*Ca_r}
-        # pH floor lowered to 3.8 to capture the physical minimum pH of
-        # CO2-saturated water (pure carbonic acid ~pH 3.5 at 10 bar).
-        # Pressure coefficient 0.18 gives pH_min ~4.2 at 10 bar for ultramafic
-        pH_min = max(3.8, min(7.5, base.get(rock, 6.5) - 0.18 * pressure))
+        # pH minimum: continuous interpolation across lithologies
+        # M=1.0 (ultramafic) -> base ~6.0, M=0.0 (felsic) -> base ~6.8
+        base_ph = 6.8 - 0.8 * M - (0.2 + 0.3 * M) * Fe_Mg + (0.4 - 0.2 * M) * Ca_r
+        temp_ph_offset = 0.1 * np.log(temp_factor + 0.01)
+        pH_min = max(3.8, min(7.5, base_ph - 0.18 * pressure - temp_ph_offset))
 
         # Final stabilised pH
         pH_final = min(8.5, max(6.5, 7.6 + 0.2*(1-Fe_Mg) + 0.15*Ca_r - 0.05*pressure))
 
-        # Recovery speed: ultramafic fastest (olivine dissolves fast), felsic slowest
-        speed = {'ultramafic': 1.0, 'mafic': 0.9, 'intermediate': 0.7, 'felsic': 0.4}
-        s = speed.get(rock, 0.8)
+        # Recovery speed: continuous — more mafic = faster recovery
+        s = (0.4 + 0.6 * M) * min(2.0, temp_factor ** 0.3)
 
         # ABSOLUTE time thresholds (years) — not relative to simulation length
         t_acid_end = 0.3      # acidification complete by 0.3 years
@@ -561,6 +570,13 @@ class RTMCarbonationEngine:
         pH = np.zeros_like(time)
         pH_start = 7.5  # initial near-neutral
 
+        # Compute exact boundary anchor values for smooth continuity
+        # Phase 1 endpoint: what pH is at t = t_acid_end
+        pH_at_acid_end = pH_min  # frac=1.0, frac^0.7=1.0 → pH_min
+
+        # Phase 2 endpoint: what pH should be at t = t_recov_end
+        pH_at_recov_end = pH_min + (pH_final - 0.3 - pH_min) * s ** 0.5
+
         for i, t in enumerate(time):
             if t <= t_acid_end:
                 # Phase 1: Rapid drop — CO2 dissolves, carbonic acid forms
@@ -568,13 +584,14 @@ class RTMCarbonationEngine:
                 pH[i] = pH_start - (pH_start - pH_min) * frac ** 0.7
             elif t <= t_recov_end:
                 # Phase 2: Recovery — silicate dissolution buffers pH
+                # Anchored to pH_at_acid_end for smooth continuity
                 frac = (t - t_acid_end) / (t_recov_end - t_acid_end + 1e-15)
-                pH[i] = pH_min + (pH_final - 0.3 - pH_min) * (frac * s) ** 0.5
+                pH[i] = pH_at_acid_end + (pH_at_recov_end - pH_at_acid_end) * frac ** 0.5
             else:
                 # Phase 3: Slow approach to final pH
-                base_pH = pH_final - 0.3
-                slow = 0.3 * (1 - np.exp(-(t - t_recov_end) / tau_stable))
-                pH[i] = base_pH + slow
+                # Anchored to pH_at_recov_end for smooth continuity
+                slow = (pH_final - pH_at_recov_end) * (1 - np.exp(-(t - t_recov_end) / tau_stable))
+                pH[i] = pH_at_recov_end + slow
 
         return pH
 
@@ -626,103 +643,107 @@ class RTMCarbonationEngine:
         """
         Dissolution with mineral-specific base_max values.
         Matches SV31 reference: Fayalite > Monticellite > Forsterite.
-        base_max is FIXED per mineral (intrinsic reactivity), NOT scaled by fraction.
+        base_max is intrinsic to the mineral (NOT scaled by fraction).
+        Temperature factor scales BOTH the rate constant AND the ceiling,
+        reflecting that higher temperatures increase both reaction speed
+        and the thermodynamic extent of dissolution.
         """
         pf = (pressure / 5.0) ** 1.2
         kin = self.KINETICS.get(mineral, (0.3, 0.3, -10.0))
         k = kin[0] * temp_factor * pf
 
-        # base_max is intrinsic to the mineral — NOT scaled by fraction
-        # This ensures Fayalite always dissolves fastest (weaker Fe-O bonds)
-        base_max = self.DISS_MAX.get(mineral, 1e5) * pf
+        # base_max scales with temp_factor^0.6 — higher T increases both
+        # the rate AND the equilibrium extent of dissolution.
+        # Exponent 0.6 prevents runaway at very high T while giving
+        # meaningful sensitivity: 25C→0.73x, 50C→1.0x, 100C→1.89x, 200C→5.64x
+        base_max = self.DISS_MAX.get(mineral, 1e5) * pf * temp_factor ** 0.6
 
         return np.maximum(1 + base_max * (1 - np.exp(-k * time)), 1.0)
 
     # ================================================================
     #                  CARBONATE PRECIPITATION
     # ================================================================
-    def simulate_carbonate(self, pressure, time, mineral, diss_driver, ratios):
+    def simulate_carbonate(self, pressure, time, mineral, diss_driver, ratios,
+                           temp_factor=1.0):
         pf = (pressure / 5.0) ** 1.2
         Ca_r = ratios['Ca_ratio']; Ca_Mg = ratios['Ca_Mg_ratio']
         Fe_Mg = ratios['Fe_Mg_ratio']
         df = np.log10(diss_driver + 1) / 5.0
-        rock = ratios.get('rock_type', 'mafic')
+        M = ratios.get('maficity', 0.67)  # continuous: 0=felsic, 1=ultramafic
         div_s = max(0.1, min(3.0, ratios.get('total_divalent', 1.0) / 1.5))
+        t_carb = min(4.0, temp_factor ** 0.5)
+
+        # Pressure-dependent base ceilings (interpolated between P values)
+        p_vals = [3, 5, 8, 10, 15, 20]
+        def _p_interp(lut):
+            """Linearly interpolate from a pressure lookup dict."""
+            if pressure <= p_vals[0]: return lut.get(p_vals[0], 50)
+            if pressure >= p_vals[-1]: return lut.get(p_vals[-1], lut.get(10, 50))
+            for i in range(len(p_vals)-1):
+                if p_vals[i] <= pressure <= p_vals[i+1]:
+                    lo, hi = p_vals[i], p_vals[i+1]
+                    frac = (pressure - lo) / (hi - lo)
+                    return lut.get(lo, 50) * (1-frac) + lut.get(hi, 50) * frac
+            return lut.get(10, 50)
 
         if mineral == 'Calcite':
             if Ca_r < 0.005: return np.full_like(time, 0.01)
-            if rock == 'ultramafic':
-                mt = {3:8, 5:4e1, 8:1.2e2, 10:2.5e2}.get(pressure, 5e1)
-                mt *= (0.3 + 0.3*df)
-                g = 0.1 * (1 + time * 0.35 * pf) ** (1.6 + 0.05*pressure)
-            elif rock == 'mafic':
-                # Ca-rich rocks: Calcite is PRIMARY carbonate
-                mt = {3:1e3, 5:5e3, 8:1.5e4, 10:3e4}.get(pressure, 5e3)
-                mt *= (0.5 + 0.5*Ca_r*3) * (0.5 + 0.5*df) * div_s
-                g = 0.1 * (1 + time * 0.55 * pf) ** (2.4 + 0.09*pressure)
-            elif rock == 'intermediate':
-                mt = {3:5e2, 5:2e3, 8:8e3, 10:1.5e4}.get(pressure, 3e3)
-                mt *= (0.5 + 0.5*Ca_r*2) * (0.5 + 0.5*df) * div_s
-                g = 0.1 * (1 + time * 0.45 * pf) ** (2.0 + 0.07*pressure)
-            else:  # felsic
-                mt = {3:50, 5:200, 8:800, 10:1500}.get(pressure, 300)
-                mt *= (0.5 + 0.5*Ca_r*2) * (0.5 + 0.5*df) * div_s
-                g = 0.1 * (1 + time * 0.30 * pf) ** (1.5 + 0.04*pressure)
+            # Continuous: felsic=low ceiling, mafic=high (Ca-rich), ultramafic=moderate
+            mt_felsic = _p_interp({3:50, 5:200, 8:800, 10:1500}) * (0.5+0.5*Ca_r*2) * (0.5+0.5*df) * div_s
+            mt_mafic = _p_interp({3:1e3, 5:5e3, 8:1.5e4, 10:3e4}) * (0.5+0.5*Ca_r*3) * (0.5+0.5*df) * div_s
+            mt_ultra = _p_interp({3:8, 5:4e1, 8:1.2e2, 10:2.5e2}) * (0.3+0.3*df)
+            # Blend: ultramafic has LESS calcite (Mg-dominated), mafic has MOST
+            if M > 0.67:
+                mt = mt_ultra + (mt_mafic - mt_ultra) * (1.0 - M) / 0.33
+            else:
+                mt = mt_felsic + (mt_mafic - mt_felsic) * M / 0.67
+            g_rate = 0.30 + 0.25 * M  # growth rate: 0.30 (felsic) to 0.55 (ultramafic)
+            g_exp = 1.5 + 0.9 * M + (0.04 + 0.05 * M) * pressure
+            g = 0.1 * (1 + time * g_rate * pf) ** g_exp
 
         elif mineral == 'Siderite':
             fe_f = Fe_Mg * df
-            if rock == 'ultramafic':
-                mt = {3:1e2, 5:5e2, 8:1.5e3, 10:3e3}.get(pressure, 5e2)
-                mt *= (0.5 + 0.5*fe_f)
-                g = 0.1 * (1 + time * 0.50*pf) ** (2.1+0.08*pressure)
-            elif rock == 'mafic':
-                # SECONDARY for mafic (Calcite dominates)
-                mt = {3:2e2, 5:1e3, 8:4e3, 10:8e3}.get(pressure, 2e3)
-                mt *= (0.3 + 0.7*fe_f) * div_s
-                g = 0.1 * (1 + time * 0.45*pf) ** (2.0+0.07*pressure)
-            elif rock == 'felsic':
-                mt = {3:1, 5:5, 8:15, 10:30}.get(pressure, 10) * (0.3+0.7*fe_f) * div_s * 0.5
-                g = 0.1 * (1 + time * 0.30*pf) ** (1.5+0.04*pressure)
-            else:  # intermediate
-                mt = {3:3e2, 5:1.5e3, 8:5e3, 10:1e4}.get(pressure, 3e3) * (0.3+0.7*fe_f) * div_s
-                g = 0.1 * (1 + time * 0.45*pf) ** (2.0+0.07*pressure)
+            mt_felsic = _p_interp({3:1, 5:5, 8:15, 10:30}) * (0.3+0.7*fe_f) * div_s * 0.5
+            mt_mafic = _p_interp({3:2e2, 5:1e3, 8:4e3, 10:8e3}) * (0.3+0.7*fe_f) * div_s
+            mt_ultra = _p_interp({3:1e2, 5:5e2, 8:1.5e3, 10:3e3}) * (0.5+0.5*fe_f)
+            mt = mt_felsic + (mt_ultra - mt_felsic) * M
+            g_rate = 0.30 + 0.20 * M
+            g_exp = 1.5 + 0.6 * M + (0.04 + 0.04 * M) * pressure
+            g = 0.1 * (1 + time * g_rate * pf) ** g_exp
 
         elif mineral == 'Magnesite':
             mg_f = (1-Fe_Mg) * df
-            if rock == 'ultramafic':
-                # Reference: ~60-65% of total carbonate (PRIMARY)
-                mt = {3:3e2, 5:1.5e3, 8:5e3, 10:1e4}.get(pressure, 1.5e3)
-                mt *= (0.5 + 0.5*mg_f)
-                g = 0.1 * (1 + time * 0.55*pf) ** (2.3+0.10*pressure)
-            elif rock in ('intermediate','felsic'):
-                mt = {3:1, 5:3, 8:10, 10:20}.get(pressure, 5) * (0.5+0.5*mg_f) * div_s * 0.3
-                g = 0.1 * (1 + time * 0.30*pf) ** (1.5+0.04*pressure)
-            else:
-                mt = {3:3, 5:10, 8:30, 10:50}.get(pressure, 20) * (0.5+0.5*mg_f) * div_s
-                g = 0.1 * (1 + time * 0.45*pf) ** (2.0+0.06*pressure)
+            mt_felsic = _p_interp({3:1, 5:3, 8:10, 10:20}) * (0.5+0.5*mg_f) * div_s * 0.3
+            mt_ultra = _p_interp({3:3e2, 5:1.5e3, 8:5e3, 10:1e4}) * (0.5+0.5*mg_f)
+            mt = mt_felsic + (mt_ultra - mt_felsic) * M
+            g_rate = 0.30 + 0.25 * M
+            g_exp = 1.5 + 0.8 * M + (0.04 + 0.06 * M) * pressure
+            g = 0.1 * (1 + time * g_rate * pf) ** g_exp
 
         elif mineral == 'Dolomite':
             aff = max(0.05, 1.0 - abs(Ca_Mg - 0.5)*2)
-            mt = {3:1e2, 5:5e2, 8:2e3, 10:5e3}.get(pressure, 1e3) * aff * (0.5+0.5*df) * div_s
-            if rock == 'ultramafic': mt *= 0.01
-            elif rock == 'felsic': mt *= 0.05
+            mt = _p_interp({3:1e2, 5:5e2, 8:2e3, 10:5e3}) * aff * (0.5+0.5*df) * div_s
+            # Continuous scaling: ultramafic gets less dolomite, felsic also less
+            mt *= max(0.01, 1.0 - 0.99 * M**2 - 0.95 * (1-M)**3)
             g = 0.05 * (1 + time * 0.35*pf) ** (1.6+0.04*pressure)
 
         elif mineral == 'Ankerite':
             aff = min(Ca_r, Fe_Mg) * 2.0
-            mt = {3:50, 5:200, 8:800, 10:1500}.get(pressure, 400) * aff * (0.5+0.5*df) * div_s
-            if rock == 'ultramafic': mt *= 0.02
-            elif rock == 'felsic': mt *= 0.1
+            mt = _p_interp({3:50, 5:200, 8:800, 10:1500}) * aff * (0.5+0.5*df) * div_s
+            mt *= max(0.02, 1.0 - 0.98 * M**2 - 0.90 * (1-M)**3)
             g = 0.05 * (1 + time * 0.30*pf) ** (1.5+0.03*pressure)
         else:
             return np.full_like(time, 0.01)
 
-        return np.maximum(np.minimum(g, mt), 0.1)
+        return np.maximum(np.minimum(g * t_carb, mt * t_carb), 0.1)
 
     # ================================================================
     #                    CLAY PRECIPITATION
     # ================================================================
-    def simulate_clay(self, pressure, time, mineral, total_diss, ratios):
+    def simulate_clay(self, pressure, time, mineral, total_diss, ratios,
+                      temp_factor=1.0):
+        # Temperature accelerates clay formation (more dissolved cations available)
+        t_clay = min(3.0, temp_factor ** 0.4)
         df = np.log10(total_diss + 1) / 6.0
         Fe_Mg = ratios.get('Fe_Mg_ratio', 0.3)
         Al_t = ratios.get('total_Al', 0)
@@ -776,16 +797,18 @@ class RTMCarbonationEngine:
         else:
             return np.full_like(time, 1e-7)
 
-        # Rock-type scaling
-        if rock == 'felsic': max_val *= 0.3; onset *= 1.5
-        elif rock == 'intermediate': max_val *= 0.6
+        # Continuous maficity scaling (replaces discrete rock_type if/elif)
+        M = ratios.get('maficity', 0.67)
+        # More mafic = more clay; scale: M=0 -> 0.3x, M=0.5 -> 0.6x, M=1.0 -> 1.0x
+        max_val *= 0.3 + 0.7 * M
+        onset *= 1.0 + 0.5 * (1 - M)  # felsic: slower onset
 
         precip = np.zeros_like(time)
         for i, t in enumerate(time):
             if t < onset:
                 precip[i] = 1e-7
             else:
-                precip[i] = 1e-7 + max_val * (1 - np.exp(-k * (t - onset))) ** 2
+                precip[i] = 1e-7 + max_val * t_clay * (1 - np.exp(-k * (t - onset))) ** 2
         return precip
 
     # ================================================================
@@ -793,7 +816,8 @@ class RTMCarbonationEngine:
     # ================================================================
     def simulate_porosity(self, time, initial_porosity, diss_results,
                           carb_results, clay_results, mineral_frac, rock_mass,
-                          pressure=5, rock_type='mafic'):
+                          pressure=5, rock_type='mafic', temp_factor=1.0,
+                          ratios=None):
         """
         Porosity evolution — matches SV31 reference code.
         
@@ -817,9 +841,12 @@ class RTMCarbonationEngine:
         d_end = total_diss_array[-1]
         diss_norm = (total_diss_array - d0) / (d_end - d0 + 1e-10)
         
-        # Max porosity increase: scales by rock type reactivity
-        phi_scale = {'ultramafic': 0.030, 'mafic': 0.025, 'intermediate': 0.015, 'felsic': 0.008}
-        phi_max_diss = phi_scale.get(rock_type, 0.020) * pressure_factor_phi
+        # Max porosity increase: continuous maficity scaling AND temperature
+        # M=0 (felsic) -> 0.008, M=1 (ultramafic) -> 0.030
+        t_por = min(3.0, temp_factor ** 0.4)
+        M = ratios.get('maficity', 0.67) if isinstance(ratios, dict) else 0.67
+        phi_max_base = 0.008 + 0.022 * M  # continuous 0.008 → 0.030
+        phi_max_diss = phi_max_base * pressure_factor_phi * t_por
         phi_diss = phi_max_diss * diss_norm
         
         # --- CLAY-INDUCED POROSITY REDUCTION ---
@@ -929,7 +956,7 @@ class RTMCarbonationEngine:
                 self._progress(10 + int(85*sim_idx/total_sims),
                                f"D={depth}m T={temp:.0f}\u00b0C P={pressure}bar...")
 
-                pH = self.simulate_ph(pressure, time, ratios) - 0.1*(temp-50)/50
+                pH = self.simulate_ph(pressure, time, ratios, temp_factor=tf)
 
                 diss_r = {}
                 for m in dissolving:
@@ -940,18 +967,18 @@ class RTMCarbonationEngine:
 
                 carb_r = {}
                 for m in carbonates:
-                    raw = self.simulate_carbonate(pressure, time, m, total_diss*tf, ratios)
+                    raw = self.simulate_carbonate(pressure, time, m, total_diss*tf, ratios, temp_factor=tf)
                     carb_r[m] = raw * inj_factor + raw[0] * (1 - inj_factor)
 
                 clay_r = {}
                 for m in clays:
-                    clay_r[m] = self.simulate_clay(pressure, time, m, total_diss, ratios)
+                    clay_r[m] = self.simulate_clay(pressure, time, m, total_diss, ratios, temp_factor=tf)
 
-                por = self.simulate_porosity(time, params.porosity, diss_r, carb_r, clay_r, mineral_frac, params.rock_mass_kg, pressure, rock_type)
+                por = self.simulate_porosity(time, params.porosity, diss_r, carb_r, clay_r, mineral_frac, params.rock_mass_kg, pressure, rock_type, temp_factor=tf, ratios=ratios)
 
                 co2_seq = sum(carb_r[m] for m in carbonates)
 
-                key = f"D{int(depth)}m_P{pressure}bar"
+                key = f"D{int(depth)}m_T{int(temp)}C_P{pressure}bar"
                 cond = {'depth_m': depth, 'temperature_c': temp, 'pressure': pressure,
                         'pH': pH, 'porosity': por,
                         'CO2_sequestered': co2_seq, 'CO2_kt': co2_seq[-1]*44.01/1e9}
