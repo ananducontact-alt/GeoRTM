@@ -380,36 +380,40 @@ class OutputViewerFrame(ctk.CTkFrame):
     @staticmethod
     def _format_column_name(col: str) -> str:
         """Format raw column name into a clean display name.
-        Converts: 'Magnesite_D1000m_P10bar' → 'Magnesite │ 10 bar'
-                  'Forsterite_dissolved_D1000m_P3bar' → 'Forsterite (diss.) │ 3 bar'
-                  'pH_D1000m_P8bar' → 'pH │ 8 bar'
-                  'porosity_D1000m_P5bar' → 'Porosity │ 5 bar'
+        Converts: 'Magnesite_D1000m_T50C_P10bar' → 'Magnesite │ 50°C │ 10 bar'
+                  'Forsterite_dissolved_D1000m_T50C_P3bar' → 'Forsterite (diss.) │ 50°C │ 3 bar'
+                  'pH_D1000m_T50C_P8bar' → 'pH │ 50°C │ 8 bar'
+                  'porosity_D1000m_T50C_P5bar' → 'Porosity │ 50°C │ 5 bar'
         """
         import re
         
-        # Extract pressure from pattern like _P10bar or _P3bar
+        # Extract temperature and pressure from condition suffix
+        temp_m = re.search(r'_T(\d+)C', col)
         bar_match = re.search(r'_P(\d+)bar', col)
-        bar_str = f" │ {bar_match.group(1)} bar" if bar_match else ""
+        suffix_parts = []
+        if temp_m: suffix_parts.append(f"{temp_m.group(1)}°C")
+        if bar_match: suffix_parts.append(f"{bar_match.group(1)} bar")
+        suffix = f" │ {' │ '.join(suffix_parts)}" if suffix_parts else ""
         
-        # Remove the D###m and P###bar suffixes
-        clean = re.sub(r'_D\d+m_P\d+bar$', '', col)
+        # Remove the D###m, T###C, and P###bar suffixes
+        clean = re.sub(r'_D\d+m(_T\d+C)?_P\d+bar$', '', col)
         clean = re.sub(r'_D\d+m$', '', clean)
         
         # Handle dissolved minerals
         if '_dissolved' in clean:
             mineral = clean.replace('_dissolved', '')
-            return f"{mineral} (diss.){bar_str}"
+            return f"{mineral} (diss.){suffix}"
         
         # Handle special columns
         if clean.lower() == 'ph':
-            return f"pH{bar_str}"
+            return f"pH{suffix}"
         if clean.lower() == 'porosity':
-            return f"Porosity{bar_str}"
+            return f"Porosity{suffix}"
         if clean.lower().startswith('co2'):
-            return f"CO₂ seq.{bar_str}"
+            return f"CO₂ seq.{suffix}"
         
         # Mineral name (carbonate or clay)
-        return f"{clean}{bar_str}"
+        return f"{clean}{suffix}"
     
     def _get_selected_y_columns(self) -> List[str]:
         """Get selected Y columns."""

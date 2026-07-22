@@ -217,57 +217,121 @@ class RTMApp(ctk.CTk):
         ctk.set_appearance_mode("light" if current == "Dark" else "dark")
     
     def _show_about(self):
-        """Show about / manual dialog."""
+        """Show comprehensive user manual dialog."""
         import tkinter as tk
         win = ctk.CTkToplevel(self)
-        win.title("GeoRTM — User Manual")
-        win.geometry("520x480")
+        win.title("GeoRTM v3.0 \u2014 User Manual")
+        win.geometry("720x700")
         win.transient(self)
         win.grab_set()
         
-        # Header
-        ctk.CTkLabel(win, text="⚗️ GeoRTM v3.0",
+        ctk.CTkLabel(win, text="GeoRTM v3.0 \u2014 User Manual",
                      font=ctk.CTkFont(size=22, weight="bold"),
-                     text_color="#00d9ff").pack(pady=(20, 5))
-        ctk.CTkLabel(win, text="Reactive Transport Model for CO₂ Geological Sequestration",
+                     text_color="#00d9ff").pack(pady=(15, 3))
+        ctk.CTkLabel(win, text="Reactive Transport Simulator for CO\u2082 Mineral Carbonation",
                      font=ctk.CTkFont(size=12),
-                     text_color="gray60").pack(pady=(0, 15))
+                     text_color="gray60").pack(pady=(0, 10))
         
-        manual_text = (
-            "━━━━━━━━━━━━━━━  QUICK START  ━━━━━━━━━━━━━━━\n\n"
-            "1. INPUT TAB\n"
-            "   • Load XRF data from Excel or enter manually\n"
-            "   • Set initial porosity (e.g. 0.13 for 13%)\n"
-            "   • Configure CO₂ pressures, depth, temperature\n\n"
-            "2. RUN TAB\n"
-            "   • Click 'Run Simulation' to start\n"
-            "   • Monitor progress in the log console\n\n"
-            "3. OUTPUT TAB\n"
-            "   • Select columns to plot (pH, minerals, porosity)\n"
-            "   • Generate static or interactive plots\n"
-            "   • Export to PNG or Excel\n\n"
-            "━━━━━━━━━━━  SUPPORTED MINERALS  ━━━━━━━━━━━━\n\n"
-            "Primary: Forsterite, Fayalite, Monticellite,\n"
-            "  Diopside, Augite, Anorthite, Albite, Orthoclase,\n"
-            "  Hypersthene, Hornblende, Biotite, Magnetite,\n"
-            "  Olivine, Serpentine, Brucite, Quartz + more\n\n"
-            "Carbonates: Magnesite, Siderite, Calcite,\n"
-            "  Dolomite, Ankerite\n\n"
-            "Clays: Smectite, Saponite, Clinochlore,\n"
-            "  Chamosite, Kaolinite, Illite, Montmorillonite,\n"
-            "  Muscovite, Nontronite\n\n"
-            "━━━━━━━━━━━━━━━━  CONTACT  ━━━━━━━━━━━━━━━━━\n\n"
-            f"📧  {self.CONTACT}\n"
-            "🏛  IISER Bhopal\n"
-        )
-        
-        textbox = ctk.CTkTextbox(win, font=ctk.CTkFont(size=12), wrap="word")
-        textbox.pack(fill="both", expand=True, padx=20, pady=(0, 10))
-        textbox.insert("1.0", manual_text)
-        textbox.configure(state="disabled")
-        
-        ctk.CTkButton(win, text="Close", width=120,
-                      command=win.destroy).pack(pady=(0, 15))
+        tb = ctk.CTkTextbox(win, font=ctk.CTkFont(family="Consolas", size=11), wrap="word")
+        tb.pack(fill="both", expand=True, padx=15, pady=(0, 8))
+        manual = """
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+ 1. QUICK START
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+ INPUT tab  \u2192  Load XRF / set parameters
+ RUN tab    \u2192  Click "Run Simulation"
+ OUTPUT tab \u2192  Select columns, plot, export
+
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+ 2. XRF DATA FORMAT
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+ Your XRF data must be in WEIGHT PERCENT (wt.%).
+ Do NOT enter ppm, mol%, or normalised values.
+ Total should ideally sum to 95\u2013101 wt.%.
+
+ Supported Oxides:
+ \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510
+ \u2502  Oxide   \u2502  Role in Simulation          \u2502
+ \u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2524
+ \u2502  SiO2    \u2502  Maficity index              \u2502
+ \u2502  TiO2    \u2502  Ilmenite allocation         \u2502
+ \u2502  Al2O3   \u2502  Feldspar / clay control     \u2502
+ \u2502  Cr2O3   \u2502  Chromite (optional, 0 OK)   \u2502
+ \u2502  Fe2O3   \u2502  Siderite / fayalite         \u2502
+ \u2502  FeO     \u2502  Ferrous iron (optional)     \u2502
+ \u2502  MnO     \u2502  Minor component             \u2502
+ \u2502  MgO     \u2502  Maficity index              \u2502
+ \u2502  CaO     \u2502  Calcite precipitation       \u2502
+ \u2502  Na2O    \u2502  Albite / nepheline          \u2502
+ \u2502  K2O     \u2502  Orthoclase / muscovite      \u2502
+ \u2502  NiO     \u2502  Nickel phases (optional)    \u2502
+ \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518
+
+ Excel Format:
+   Column A = Oxide names (SiO2, TiO2, ...)
+   Columns B, C, ... = Sample values
+   Multiple samples OK \u2014 select from dropdown.
+
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+ 3. INPUT PARAMETERS
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+ Temperature (\u00b0C):
+   Select MULTIPLE temperatures \u2014 each generates
+   separate output columns: pH | 50\u00b0C | 10 bar
+
+ CO\u2082 Pressure (bar): 3, 5, 8, 10, 15, 20
+ Injection Period: Active CO\u2082 injection duration
+ Monitoring Period: Post-injection observation
+ Time Steps: Default 500 (more = smoother)
+
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+ 4. UNDERSTANDING OUTPUTS
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+ \u25cf pH: 3-phase model (acidification \u2192 recovery
+   \u2192 stabilisation)
+ \u25cf Dissolution: Primary mineral breakdown
+ \u25cf Carbonates: Magnesite, Calcite, Siderite
+   (permanently trap CO\u2082)
+ \u25cf Clays: Saponite, smectite, etc.
+ \u25cf Porosity: Net of dissolution + clay fill
+ \u25cf CO\u2082 Seq.: Total carbonate accumulation
+
+ Column format: pH_D1000m_T50C_P10bar
+ Display: pH | 50\u00b0C | 10 bar
+
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+ 5. MINERAL LIBRARY (44 MINERALS)
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+ Olivine:    Forsterite, Fayalite, Monticellite
+ Pyroxene:   Enstatite, Diopside, Augite
+ Amphibole:  Hornblende
+ Plagioclase: Anorthite \u2192 Albite
+ Carbonates: Magnesite, Siderite, Calcite,
+             Dolomite, Ankerite
+ Clays:      Saponite, Smectite, Kaolinite,
+             Illite + 5 more
+
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+ 6. TROUBLESHOOTING
+\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550\u2550
+
+ GUI won't open \u2192 pip install customtkinter
+ All outputs identical \u2192 Check XRF data loaded
+ pH stays 7.5 \u2192 Increase CO\u2082 pressure
+ No carbonates \u2192 Increase monitoring time
+
+ GitHub: github.com/ananducontact-alt/GeoRTM
+ Contact: jmallik@iiserb.ac.in
+"""
+        tb.insert("1.0", manual.strip())
+        tb.configure(state="disabled")
+        ctk.CTkButton(win, text="Close", width=140, height=36,
+                      command=win.destroy).pack(pady=(0, 12))
 
 
 def main():

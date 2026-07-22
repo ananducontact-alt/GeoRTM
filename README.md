@@ -13,10 +13,10 @@ GeoRTM is a Python-based graphical user interface (GUI) application for simulati
 
 ### Key Features
 - **44-mineral library**: 30 primary silicates/oxides + 5 carbonates + 9 secondary clays
-- **Automatic rock classification**: Ultramafic (SiO₂ < 45% or MgO > 25%), Mafic, Intermediate, Felsic
+- **Continuous maficity index** (0→1) driven by actual SiO₂+MgO chemistry — no artificial classification boundaries
 - **Modified CIPW mineral allocation** from bulk oxide composition
-- **Simplified empirical kinetics** approximating Arrhenius-type temperature dependence
-- **Rock-type-specific carbonate precipitation** with dimensionless ceiling parameters
+- **Temperature-sensitive simulation**: dissolution, carbonation, clay, porosity, and pH all scale with temperature
+- **Chemistry-driven carbonate precipitation** with continuous pressure interpolation
 - **Interactive output** with search, filter, Matplotlib & Plotly plots
 - **Export** to CSV, Excel, PNG, and interactive HTML
 
@@ -70,7 +70,7 @@ params = {
     }
 }
 results = eng.run(params)
-cond = results['conditions']['D200m_P10bar']
+cond = results['conditions']['D200m_T35C_P10bar']
 print(f"pH: {min(cond['pH']):.2f} → {cond['pH'][-1]:.2f}")
 print(f"Magnesite: {cond['Magnesite'][-1]:.2f}")
 print(f"Porosity: {cond['porosity'][-1]*100:.1f}%")
@@ -78,8 +78,8 @@ print(f"Porosity: {cond['porosity'][-1]*100:.1f}%")
 
 **Expected output:**
 ```
-pH: 4.22 → 7.19
-Magnesite: 21.81
+pH: 4.31 → 7.16
+Magnesite: 23.31
 Porosity: 8.2%
 ```
 
@@ -114,8 +114,8 @@ GeoRTM has been validated against the Oman Samail ophiolite CO₂ mineralisation
 
 | Parameter | GeoRTM | Field (Matter et al., 2025) |
 |-----------|--------|-----------------------------|
-| pH minimum | 4.22 | 4.1 (injected solution) |
-| pH recovery | 7.19 | 7.45–9.50 (pull phase) |
+| pH minimum | 4.31 | 4.1 (injected solution) |
+| pH recovery | 7.16 | 7.45–9.50 (pull phase) |
 | Forsterite | Dissolving | Undersaturated (SI < 0) |
 | Enstatite | Dissolving | Undersaturated (SI < 0) |
 | Brucite | Dissolving | Undersaturated (SI < 0) |
