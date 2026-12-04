@@ -1,0 +1,7 @@
+tvd_common       end_of_injection  max|dpH|=0.193 at x=23 m, 2nd=0.183, carb diff=+3.559%
+tvd_common       final             max|dpH|=0.091 at x=3 m, 2nd=0.088, carb diff=-0.017%
+tvd_component    end_of_injection  max|dpH|=0.177 at x=13 m, 2nd=0.065, carb diff=+0.857%
+tvd_component    final             max|dpH|=0.092 at x=3 m, 2nd=0.078, carb diff=-0.016%
+upwind_common    end_of_injection  max|dpH|=0.111 at x=13 m, 2nd=0.096, carb diff=+3.228%
+upwind_common    final             max|dpH|=0.093 at x=3 m, 2nd=0.077, carb diff=-0.014%
+wall times (s): {'georttm_tvd_common': 5.1, 'phreeqc_transport': 10.3, 'georttm_tvd_component': 4.9, 'georttm_upwind_common': 4.6}

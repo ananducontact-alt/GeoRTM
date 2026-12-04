@@ -1,0 +1,15 @@
+f_min
+  log10 d_eff (m)      mu*=0.393 mu=-0.393 sigma=0.567
+  T (degC)             mu*=0.416 mu=0.415 sigma=0.514
+  log10 pCO2 (bar)     mu*=0.12 mu=-0.115 sigma=0.263
+  log10 v0 (m/s)       mu*=0.0941 mu=-0.0932 sigma=0.233
+  phi0 (-)             mu*=0.128 mu=-0.128 sigma=0.269
+  log10 alpha_L (m)    mu*=0.0194 mu=0.0161 sigma=0.0386
+front_m
+  log10 d_eff (m)      mu*=27.9 mu=25.5 sigma=27.7
+  T (degC)             mu*=36.9 mu=-36.9 sigma=30.2
+  log10 pCO2 (bar)     mu*=22.2 mu=-22.2 sigma=33.7
+  log10 v0 (m/s)       mu*=18.3 mu=15.3 sigma=29.2
+  phi0 (-)             mu*=1.8 mu=1.2 sigma=4.94
+  log10 alpha_L (m)    mu*=2.1 mu=2.1 sigma=3.48
+runs 70 wall 724 s

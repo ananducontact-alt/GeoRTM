@@ -1,147 +1,89 @@
-# GeoRTM
+# GeoRTM 1D v1.2.0
 
-**An open-source reactive transport simulator for CO₂ mineral carbonation across diverse lithologies.**
+GeoRTM 1D is a one-dimensional reactive-transport model for CO2 mineralisation in mafic and
+ultramafic rocks. It couples IPhreeqc (through PhreeqPy) to a mass-conservative,
+total-variation-diminishing finite-volume advection–dispersion scheme with
+porosity–permeability feedback, and is initialised from an oxide (XRF) analysis of any
+igneous rock. Element budgets are closed and reported at every step.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.x](https://img.shields.io/badge/Python-3.8+-blue.svg)](https://www.python.org/)
+This repository previously held an earlier screening tool ("GeoRTM v3.0"); it is kept in
+the history under the tag `v3.0-screening`. GeoRTM 1D is a separate code with its own
+version numbers (v1.0 to v1.2); release v1.2.0 is the version described in the manuscript.
+Archived release: https://doi.org/10.5281/zenodo.24844429 (Zenodo; all versions: https://doi.org/10.5281/zenodo.24397360).
 
-## Overview
-
-GeoRTM is a Python-based graphical user interface (GUI) application for simulating CO₂-water-rock interactions during mineral carbonation. The software automates the entire workflow from whole-rock XRF data input to time-resolved geochemical output, making reactive transport modelling accessible to non-specialist researchers.
-
-**Reference paper:** Babu, A.S., Samyukta, T., Mallik, J. (2025). GeoRTM: An open-source reactive transport simulator for CO₂ mineral carbonation across diverse lithologies. *Computers & Geosciences* (submitted).
-
-### Key Features
-- **44-mineral library**: 30 primary silicates/oxides + 5 carbonates + 9 secondary clays
-- **Continuous maficity index** (0→1) driven by actual SiO₂+MgO chemistry — no artificial classification boundaries
-- **Modified CIPW mineral allocation** from bulk oxide composition
-- **Temperature-sensitive simulation**: dissolution, carbonation, clay, porosity, and pH all scale with temperature
-- **Chemistry-driven carbonate precipitation** with continuous pressure interpolation
-- **Interactive output** with search, filter, Matplotlib & Plotly plots
-- **Export** to CSV, Excel, PNG, and interactive HTML
-
-## Installation
-
-### Requirements
-- Python 3.8 or later
-- Dependencies: `numpy`, `matplotlib`, `customtkinter`, `openpyxl`, `plotly`
-
-### Setup
-```bash
-# Clone the repository
-git clone https://github.com/ananducontact-alt/GeoRTM.git
-cd GeoRTM
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run the application
-python main.py
+## Install
 ```
+pip install -e .            # from this folder; or: pip install numpy pandas scipy matplotlib phreeqpy openpyxl
+pip install customtkinter   # for the graphical interface
+```
+Python 3.9 or later. The LLNL thermodynamic database (`georttm/llnl.dat`) is included.
 
-## Usage
-
-1. **Input Panel**: Load XRF data (Excel/CSV or manual entry), set CO₂ pressure, depth/temperature, and initial porosity
-2. **Run Panel**: Click "Run Simulation" — progress bar shows real-time status
-3. **Output Panel**: Search minerals, select columns, generate plots, export results
-
-### Reproducing the Oman Validation (Paper Fig. 3–8)
-
+## Run
+```
+python GeoRTM_1D.py             # graphical interface
+python run_example.py           # scripted run, DTS-2b dunite preset
+python run_example.py rock.xlsx # scripted run with your own analysis (two columns: oxide, wt%)
+```
+From Python:
 ```python
-from engines.rtm_carbonation import RTMCarbonationEngine
-
-eng = RTMCarbonationEngine()
-params = {
-    'sample_name': 'BA1B Harzburgite',
-    'surface_temp_c': 30.0,
-    'geothermal_gradient': 25.0,
-    'depth_temp_pairs': [{'depth_m': 200, 'temperature_c': 35}],
-    'injection_years': 45/365.25,
-    'monitoring_years': 5.0 - 45/365.25,
-    'n_steps': 500,
-    'rock_mass_kg': 1e6,
-    'rock_density': 3200,
-    'porosity': 0.05,
-    'pressures': [10],
-    'xrf_data': {
-        'SiO2': 40.10, 'TiO2': 0.01, 'Al2O3': 0.80, 'Fe2O3': 8.10,
-        'MnO': 0.12, 'MgO': 43.50, 'CaO': 1.20, 'Na2O': 0.02,
-        'K2O': 0.01, 'P2O5': 0.01
-    }
-}
-results = eng.run(params)
-cond = results['conditions']['D200m_T35C_P10bar']
-print(f"pH: {min(cond['pH']):.2f} → {cond['pH'][-1]:.2f}")
-print(f"Magnesite: {cond['Magnesite'][-1]:.2f}")
-print(f"Porosity: {cond['porosity'][-1]*100:.1f}%")
+import georttm as G
+p = G.SimulationParams1D(xrf=G.PRESETS["USGS BHVO-1 basalt"], n_cells=25, dt_days=30,
+                         total_days=1826.25, injection_days=730.5, reservoir_temp_C=45,
+                         injection_pCO2_bar=10, grain_diameter_m=0.1)
+r = G.run_1d(p)
+print(r["summary"]["mineralised_fraction_of_supplied_C"])
 ```
 
-**Expected output:**
+Using the interface:
+1. **Input Config** – pick a preset (DTS-2b dunite, Oman BA1B harzburgite, BHVO-1 basalt,
+   G-2 granite, SV31 olivine) or enter / import an oxide analysis; set column, flow and
+   injection parameters.
+2. **Simulation Runner** – the solver runs in a separate process; the log shows every
+   time step and a live clock shows elapsed time and an estimate of the time left. Abort
+   stops it at once. Typical times for the default 25-cell, 5-year column: dunite ~10 s,
+   BA1B and G-2 ~1–2 min, BHVO-1 basalt 5–15 min.
+3. **Diagnostic Plots** – fourteen standard figures; save all plots or export CSV.
+4. **Results Explorer** – any stored variable on X and any number on Y (time series at a
+   cell, profile at a time, or whole-column totals); save figures or export tables.
+
+## Main options (`SimulationParams1D`)
+| Option | Values |
+|---|---|
+| `transport_scheme` | `"tvd"` (van Leer-limited, default) or `"upwind"` |
+| `limiter` | `"component"` (default) or `"common"` (one limiter per face, charge-consistent) |
+| `splitting` | `"sequential"` (default) or `"strang"` |
+| `flow_control` | `"pressure"` (fixed head, Kozeny–Carman, default) or `"rate"` (fixed flux) |
+| `plagioclase` | `"solid_solution"` (default) or `"endmembers"` |
+| `mg_silicate_sinks` | e.g. `["Chrysotile_s", "Brucite_s"]` (optional `"Talc_s"`, `"Sepiolite_s"`) |
+| `magnesite_kinetics` | `None` (equilibrium) or `{"si_crit":0.5, "seed_area_m2_per_kgw":0.01, "crystal_d_m":1e-5, "rate_factor":1}` |
+| `n_workers` | processes for the reaction step |
+| `formation_water`, `injectate_water` | measured waters (mol/kgw; made electroneutral with Cl) |
+
+## Tests
 ```
-pH: 4.31 → 7.16
-Magnesite: 23.31
-Porosity: 8.2%
-```
-
-### Sample Data
-
-| File | Description |
-|------|-------------|
-| `sample_data/SV31_olivine_core.xlsx` | Sung Valley wehrlite (India) |
-| `sample_data/Oman_BA1B_Harzburgite.xlsx` | Oman Drilling Project BA1B harzburgite |
-| `sample_data/Oman_BA1B_Harzburgite_XRF.csv` | Same data in CSV format |
-
-## Mineral Library
-
-| Group | Count | Examples |
-|-------|-------|---------|
-| Olivine | 4 | Forsterite, Fayalite, Olivine, Monticellite |
-| Pyroxene | 6 | Enstatite, Hypersthene, Diopside, Augite |
-| Amphibole | 1 | Hornblende |
-| Plagioclase | 5 | Anorthite, Bytownite, Labradorite, Andesine, Albite |
-| Feldspar | 1 | Orthoclase |
-| Mica | 2 | Biotite, Muscovite |
-| Oxide/Spinel | 3 | Magnetite, Ilmenite, Chromite |
-| Sheet silicate | 3 | Serpentine, Brucite, Talc |
-| Framework | 2 | Quartz, Nepheline |
-| Accessory | 4 | Volcanic Glass, Apatite, Epidote, Garnet |
-| **Carbonates** | **5** | Magnesite, Siderite, Calcite, Dolomite, Ankerite |
-| **Clays** | **9** | Saponite, Smectite, Kaolinite, Illite, etc. |
-
-## Validation
-
-GeoRTM has been validated against the Oman Samail ophiolite CO₂ mineralisation pilot test (Matter et al., 2025) using BA1B harzburgite XRF data (Kelemen et al., 2021). Key results:
-
-| Parameter | GeoRTM | Field (Matter et al., 2025) |
-|-----------|--------|-----------------------------|
-| pH minimum | 4.31 | 4.1 (injected solution) |
-| pH recovery | 7.16 | 7.45–9.50 (pull phase) |
-| Forsterite | Dissolving | Undersaturated (SI < 0) |
-| Enstatite | Dissolving | Undersaturated (SI < 0) |
-| Brucite | Dissolving | Undersaturated (SI < 0) |
-| Calcite | Precipitating | At saturation (SI ≈ 0) |
-| Dolomite | Precipitating | Supersaturated (SI > 0) |
-| CO₂ mineralised | 88% (predicted) | 88% (observed) |
-
-## Citation
-
-If you use GeoRTM in your research, please cite:
-
-```bibtex
-@article{babu2025geortm,
-  title={GeoRTM: An open-source reactive transport simulator for CO₂ mineral carbonation across diverse lithologies},
-  author={Babu, Anand Sathyan and Samyukta, T. and Mallik, Jyotirmoy},
-  journal={Computers \& Geosciences},
-  year={2025},
-  note={Submitted}
-}
+pytest -q        # 12 tests, about 30 s; run on Linux and Windows by GitHub Actions
 ```
 
-## License
+## Reproduce the paper
+```
+bash paper/run_all.sh 2       # every simulation (2-3 h on two cores); results as CSV/JSON in paper/results/
+python paper/make_figures.py  # figures Fig1-Fig9 (EPS + PNG) and paper/figures/metrics.json
+```
+Scripts: `paper/run_experiments.py` (column runs; `--list` shows them), `paper/oman_pilot.py`
+(Oman shut-in), `paper/gsa_morris.py` (sensitivity analysis), `paper/damkohler.py` (Damköhler numbers), `paper/verification/v1–v5`
+(tracer, splitting, PHREEQC TRANSPORT, Engesgaard–Kipp, performance). Every number in the
+manuscript is in `paper/figures/metrics.json` or `paper/results/`.
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+## Layout
+| Path | Content |
+|---|---|
+| `georttm/rtm_1d_engine.py` | norm, plagioclase solid solution, PHREEQC coupling, time loop, budgets |
+| `georttm/rtm_1d_transport.py` | grid, flux, TVD/upwind transport operator, analytical solutions |
+| `georttm/mineralogy.py` | oxide parsing, Fe(II)/Fe(III) and volatile budgets, ultramafic allocation |
+| `georttm/gui.py`, `gui_worker.py` | graphical interface |
+| `georttm/presets.py` | rock compositions and Oman waters used in the paper |
+| `tests/` | automated tests |
+| `paper/` | scripts, results and figures of the manuscript |
 
-## Contact
-
-- **Corresponding Author**: Dr. Jyotirmoy Mallik (jmallik@iiserb.ac.in)
-- **Institution**: IISER Bhopal, Department of Earth and Environmental Sciences
+## Licence
+MIT. Cite the archived release (Zenodo DOI in `CITATION.cff`) and the accompanying paper.

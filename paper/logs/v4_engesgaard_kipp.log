@@ -1,0 +1,3 @@
+tvd_component {'Ca': '3.38e-06', 'Mg': '3.56e-06', 'Cl': '5.84e-06', 'pH': '2.45e-02', 'calcite': '8.85e-07', 'dolomite': '1.31e-06', 'calcite_rel_L1': '4.08e-03', 'max_dolomite_georttm': '1.22e-04', 'max_dolomite_phreeqc': '1.28e-04'} wall 1.1 vs 0.6
+tvd_common {'Ca': '4.92e-06', 'Mg': '6.07e-06', 'Cl': '1.53e-05', 'pH': '9.65e-03', 'calcite': '2.50e-06', 'dolomite': '2.20e-06', 'calcite_rel_L1': '1.15e-02', 'max_dolomite_georttm': '1.25e-04', 'max_dolomite_phreeqc': '1.28e-04'} wall 0.9 vs 0.6
+upwind {'Ca': '1.13e-05', 'Mg': '1.35e-05', 'Cl': '3.02e-05', 'pH': '1.92e-02', 'calcite': '4.61e-06', 'dolomite': '3.49e-06', 'calcite_rel_L1': '2.13e-02', 'max_dolomite_georttm': '1.28e-04', 'max_dolomite_phreeqc': '1.28e-04'} wall 1.0 vs 0.6

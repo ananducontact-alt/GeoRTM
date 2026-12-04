@@ -1,0 +1,50 @@
+all          d=    1.0 mm {} A/W=   114.0 f45=1.000 Mg=  9.47 Ca_rel=10.18mM | mix: pH=10.85 Mg=1.54 Ca=3.04 DIC=0.13 SImgs=0.43
+all          d=    2.0 mm {} A/W=    57.0 f45=1.000 Mg=  4.59 Ca_rel=5.23mM | mix: pH=10.87 Mg=0.75 Ca=3.03 DIC=0.13 SImgs=0.16
+all          d=    3.0 mm {} A/W=    38.0 f45=1.000 Mg=  3.06 Ca_rel=3.57mM | mix: pH=10.86 Mg=0.50 Ca=3.03 DIC=0.13 SImgs=0.00
+all          d=    4.0 mm {} A/W=    28.5 f45=1.000 Mg=  2.48 Ca_rel=2.74mM | mix: pH=10.86 Mg=0.41 Ca=3.03 DIC=0.14 SImgs=-0.07
+all          d=    5.0 mm {} A/W=    22.8 f45=0.956 Mg=  4.14 Ca_rel=2.24mM | mix: pH=10.52 Mg=0.68 Ca=3.03 DIC=1.01 SImgs=1.00
+all          d=    6.0 mm {} A/W=    19.0 f45=0.830 Mg=  7.87 Ca_rel=1.89mM | mix: pH=8.89 Mg=1.28 Ca=3.04 DIC=3.52 SImgs=1.11
+all          d=    7.0 mm {} A/W=    16.3 f45=0.725 Mg=  9.88 Ca_rel=1.64mM | mix: pH=7.11 Mg=1.61 Ca=3.04 DIC=5.61 SImgs=-0.31
+all          d=   10.0 mm {} A/W=    11.4 f45=0.510 Mg= 12.88 Ca_rel=1.17mM | mix: pH=6.42 Mg=2.10 Ca=3.05 DIC=9.90 SImgs=-0.81
+all          d=   20.0 mm {} A/W=     5.7 f45=0.224 Mg= 15.92 Ca_rel=0.60mM | mix: pH=6.14 Mg=2.60 Ca=3.06 DIC=15.58 SImgs=-0.94
+all          d=   30.0 mm {} A/W=     3.8 f45=0.122 Mg= 16.85 Ca_rel=0.41mM | mix: pH=6.08 Mg=2.75 Ca=3.06 DIC=17.62 SImgs=-0.96
+all          d=  100.0 mm {} A/W=     1.1 f45=0.010 Mg= 11.93 Ca_rel=0.14mM | mix: pH=5.87 Mg=1.94 Ca=3.23 DIC=19.85 SImgs=-1.39
+all          d=  300.0 mm {} A/W=     0.4 f45=0.000 Mg=  6.05 Ca_rel=0.05mM | mix: pH=5.67 Mg=0.99 Ca=3.31 DIC=20.05 SImgs=-2.02
+all          d= 1000.0 mm {} A/W=     0.1 f45=0.000 Mg=  2.82 Ca_rel=0.02mM | mix: pH=5.52 Mg=0.46 Ca=3.31 DIC=20.05 SImgs=-2.61
+noMagnesite  d=    1.0 mm {} A/W=   114.0 f45=0.197 Mg= 66.36 Ca_rel=10.19mM | mix: pH=9.33 Mg=10.81 Ca=3.02 DIC=16.11 SImgs=2.75
+noMagnesite  d=    2.0 mm {} A/W=    57.0 f45=0.114 Mg= 71.30 Ca_rel=5.15mM | mix: pH=9.24 Mg=11.62 Ca=3.02 DIC=17.75 SImgs=2.76
+noMagnesite  d=    3.0 mm {} A/W=    38.0 f45=0.087 Mg= 71.81 Ca_rel=3.47mM | mix: pH=9.17 Mg=11.70 Ca=3.02 DIC=18.30 SImgs=2.74
+noMagnesite  d=    4.0 mm {} A/W=    28.5 f45=0.073 Mg= 69.44 Ca_rel=2.63mM | mix: pH=9.04 Mg=11.31 Ca=3.02 DIC=18.57 SImgs=2.66
+noMagnesite  d=    5.0 mm {} A/W=    22.8 f45=0.065 Mg= 66.50 Ca_rel=2.13mM | mix: pH=8.90 Mg=10.83 Ca=3.02 DIC=18.74 SImgs=2.56
+noMagnesite  d=    6.0 mm {} A/W=    19.0 f45=0.059 Mg= 63.70 Ca_rel=1.79mM | mix: pH=8.75 Mg=10.38 Ca=3.02 DIC=18.85 SImgs=2.44
+noMagnesite  d=    7.0 mm {} A/W=    16.3 f45=0.055 Mg= 60.56 Ca_rel=1.55mM | mix: pH=8.55 Mg=9.87 Ca=3.02 DIC=18.93 SImgs=2.27
+noMagnesite  d=   10.0 mm {} A/W=    11.4 f45=0.048 Mg= 51.96 Ca_rel=1.11mM | mix: pH=7.56 Mg=8.47 Ca=3.02 DIC=19.08 SImgs=1.31
+noMagnesite  d=   20.0 mm {} A/W=     5.7 f45=0.038 Mg= 34.73 Ca_rel=0.59mM | mix: pH=6.53 Mg=5.66 Ca=3.02 DIC=19.28 SImgs=0.00
+noMagnesite  d=   30.0 mm {} A/W=     3.8 f45=0.034 Mg= 26.55 Ca_rel=0.41mM | mix: pH=6.29 Mg=4.33 Ca=3.03 DIC=19.36 SImgs=-0.44
+noMagnesite  d=  100.0 mm {} A/W=     1.1 f45=0.010 Mg= 11.93 Ca_rel=0.14mM | mix: pH=5.87 Mg=1.94 Ca=3.23 DIC=19.85 SImgs=-1.39
+noMagnesite  d=  300.0 mm {} A/W=     0.4 f45=0.000 Mg=  6.05 Ca_rel=0.05mM | mix: pH=5.67 Mg=0.99 Ca=3.31 DIC=20.05 SImgs=-2.02
+noMagnesite  d= 1000.0 mm {} A/W=     0.1 f45=0.000 Mg=  2.82 Ca_rel=0.02mM | mix: pH=5.52 Mg=0.46 Ca=3.31 DIC=20.05 SImgs=-2.61
+noMgCarb     d=    1.0 mm {} A/W=   114.0 f45=0.098 Mg= 76.13 Ca_rel=10.05mM | mix: pH=9.35 Mg=12.40 Ca=3.02 DIC=18.08 SImgs=2.84
+noMgCarb     d=    2.0 mm {} A/W=    57.0 f45=0.057 Mg= 76.12 Ca_rel=5.09mM | mix: pH=9.23 Mg=12.40 Ca=3.02 DIC=18.88 SImgs=2.80
+noMgCarb     d=    3.0 mm {} A/W=    38.0 f45=0.044 Mg= 75.24 Ca_rel=3.44mM | mix: pH=9.16 Mg=12.26 Ca=3.02 DIC=19.15 SImgs=2.76
+noMgCarb     d=    4.0 mm {} A/W=    28.5 f45=0.037 Mg= 72.13 Ca_rel=2.61mM | mix: pH=9.03 Mg=11.75 Ca=3.02 DIC=19.29 SImgs=2.68
+noMgCarb     d=    5.0 mm {} A/W=    22.8 f45=0.033 Mg= 68.70 Ca_rel=2.11mM | mix: pH=8.89 Mg=11.19 Ca=3.03 DIC=19.37 SImgs=2.57
+noMgCarb     d=    6.0 mm {} A/W=    19.0 f45=0.030 Mg= 65.55 Ca_rel=1.78mM | mix: pH=8.73 Mg=10.68 Ca=3.03 DIC=19.43 SImgs=2.45
+noMgCarb     d=    7.0 mm {} A/W=    16.3 f45=0.028 Mg= 62.15 Ca_rel=1.54mM | mix: pH=8.53 Mg=10.13 Ca=3.03 DIC=19.47 SImgs=2.28
+noMgCarb     d=   10.0 mm {} A/W=    11.4 f45=0.022 Mg= 53.10 Ca_rel=1.11mM | mix: pH=7.55 Mg=8.65 Ca=3.08 DIC=19.60 SImgs=1.31
+noMgCarb     d=   20.0 mm {} A/W=     5.7 f45=0.005 Mg= 35.61 Ca_rel=0.58mM | mix: pH=6.57 Mg=5.80 Ca=3.30 DIC=19.93 SImgs=0.07
+noMgCarb     d=   30.0 mm {} A/W=     3.8 f45=0.000 Mg= 27.58 Ca_rel=0.40mM | mix: pH=6.34 Mg=4.49 Ca=3.37 DIC=20.04 SImgs=-0.33
+noMgCarb     d=  100.0 mm {} A/W=     1.1 f45=0.000 Mg= 12.50 Ca_rel=0.14mM | mix: pH=5.90 Mg=2.04 Ca=3.33 DIC=20.05 SImgs=-1.32
+noMgCarb     d=  300.0 mm {} A/W=     0.4 f45=0.000 Mg=  6.05 Ca_rel=0.05mM | mix: pH=5.67 Mg=0.99 Ca=3.31 DIC=20.05 SImgs=-2.02
+noMgCarb     d= 1000.0 mm {} A/W=     0.1 f45=0.000 Mg=  2.82 Ca_rel=0.02mM | mix: pH=5.52 Mg=0.46 Ca=3.31 DIC=20.05 SImgs=-2.61
+MgSil        d=    3.0 mm {'mg_silicate_sinks': ['Chrysotile_s', 'Brucite_s']} A/W=    38.0 f45=0.967 Mg=  3.66 Ca_rel=3.61mM | mix: pH=10.63 Mg=0.60 Ca=3.03 DIC=0.79 SImgs=0.85
+kinMgs       d=    3.0 mm {'magnesite_kinetics': {'si_crit': 0.5, 'seed_area_m2_per_kgw': 0.01, 'crystal_d_m': 1e-05, 'rate_factor': 1.0}} A/W=    38.0 f45=0.184 Mg= 61.37 Ca_rel=3.47mM | mix: pH=9.09 Mg=10.00 Ca=3.02 DIC=16.38 SImgs=2.60
+MgSil        d=    5.0 mm {'mg_silicate_sinks': ['Chrysotile_s', 'Brucite_s']} A/W=    22.8 f45=0.956 Mg=  4.14 Ca_rel=2.24mM | mix: pH=10.52 Mg=0.68 Ca=3.03 DIC=1.01 SImgs=1.00
+kinMgs       d=    5.0 mm {'magnesite_kinetics': {'si_crit': 0.5, 'seed_area_m2_per_kgw': 0.01, 'crystal_d_m': 1e-05, 'rate_factor': 1.0}} A/W=    22.8 f45=0.068 Mg= 66.09 Ca_rel=2.13mM | mix: pH=8.89 Mg=10.77 Ca=3.02 DIC=18.67 SImgs=2.55
+MgSil        d=   10.0 mm {'mg_silicate_sinks': ['Chrysotile_s', 'Brucite_s']} A/W=    11.4 f45=0.510 Mg= 12.88 Ca_rel=1.17mM | mix: pH=6.42 Mg=2.10 Ca=3.05 DIC=9.90 SImgs=-0.81
+kinMgs       d=   10.0 mm {'magnesite_kinetics': {'si_crit': 0.5, 'seed_area_m2_per_kgw': 0.01, 'crystal_d_m': 1e-05, 'rate_factor': 1.0}} A/W=    11.4 f45=0.048 Mg= 51.96 Ca_rel=1.11mM | mix: pH=7.56 Mg=8.47 Ca=3.02 DIC=19.08 SImgs=1.31
+noMgCarb     d=    5.0 mm {'rate_factors': {'Diopside': 10.0, 'Plagioclase': 10.0, 'Anorthite': 10.0}} A/W=    22.8 f45=0.187 Mg= 62.89 Ca_rel=20.99mM | mix: pH=9.16 Mg=10.25 Ca=3.02 DIC=16.31 SImgs=2.65
+noMgCarb     d=    5.0 mm {'rate_factors': {'Diopside': 100.0, 'Plagioclase': 100.0, 'Anorthite': 100.0}} A/W=    22.8 f45=0.996 Mg= 34.52 Ca_rel=120.51mM | mix: pH=11.51 Mg=5.63 Ca=3.03 DIC=0.21 SImgs=0.96
+noMgCarb     d=    5.0 mm {'rate_factors': {'Diopside': 1000.0, 'Plagioclase': 1000.0, 'Anorthite': 1000.0}} A/W=    22.8 f45=1.000 Mg= 16.25 Ca_rel=121.91mM | mix: pH=11.16 Mg=2.65 Ca=3.18 DIC=0.14 SImgs=0.64
+noMgCarb     d=    5.0 mm {'rate_factors': {'Diopside': 10000.0, 'Plagioclase': 10000.0, 'Anorthite': 10000.0}} A/W=    22.8 f45=1.000 Mg= 12.97 Ca_rel=123.05mM | mix: pH=11.03 Mg=2.11 Ca=3.36 DIC=0.13 SImgs=0.54
+noMgCarb     d=    5.0 mm {'rate_factors': {'Diopside': 100000.0, 'Plagioclase': 100000.0, 'Anorthite': 100000.0}} A/W=    22.8 f45=1.000 Mg= 12.61 Ca_rel=123.26mM | mix: pH=11.02 Mg=2.06 Ca=3.39 DIC=0.13 SImgs=0.52

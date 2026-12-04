@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "GeoRTM 1D: IPhreeqc-coupled reactive-transport model for CO2 mineralisation"
+version: 1.2.0
+license: MIT
+repository-code: "https://github.com/ananducontact-alt/GeoRTM"
+authors:
+  - family-names: Babu
+    given-names: Anandu S.
+    orcid: "https://orcid.org/0009-0007-1304-380X"
+    affiliation: "Indian Institute of Science Education and Research Bhopal"
+  - family-names: S
+    given-names: Torel Samyuktha
+    affiliation: "Indian Institute of Science Education and Research Bhopal"
+  - family-names: Mallik
+    given-names: Jyotirmoy
+    affiliation: "Indian Institute of Science Education and Research Bhopal"
+doi: 10.5281/zenodo.24844429
