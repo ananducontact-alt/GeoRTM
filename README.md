@@ -7,7 +7,7 @@ porosity–permeability feedback, and is initialised from an oxide (XRF) analysi
 igneous rock. Element budgets are closed and reported at every step.
 
 This repository previously held an earlier screening tool ("GeoRTM v3.0"); it is kept in
-the history under the tag `v3.0-screening`. GeoRTM 1D is a separate code with its own
+the history under the tag `v1` (commit a61edbf). GeoRTM 1D is a separate code with its own
 version numbers (v1.0 to v1.2); release v1.2.0 is the version described in the manuscript.
 Archived release: https://doi.org/10.5281/zenodo.24844429 (Zenodo; all versions: https://doi.org/10.5281/zenodo.24397360).
 
