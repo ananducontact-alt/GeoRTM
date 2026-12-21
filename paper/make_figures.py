@@ -127,8 +127,13 @@ def fig3():
         g = v2["runs"][sp]
         b.loglog([z["dt_days"] for z in g], [z["L1_vs_ref"] for z in g], marker=mk, color=col, ls=ls, ms=4,
                  mfc=col if sp == "sequential" else "none", label=sp.capitalize())
+    dtg = np.array([3.75, 60.0])                  # guide lines of slope 1 and 2
+    b.loglog(dtg, 0.5 * v2["runs"]["sequential"][0]["L1_vs_ref"] * dtg / 60, ":", color=C["grey"], lw=0.8)
+    b.loglog(dtg, 0.4 * v2["runs"]["strang"][0]["L1_vs_ref"] * (dtg / 60) ** 2, ":", color=C["grey"], lw=0.8)
+    b.text(12, 0.5 * v2["runs"]["sequential"][0]["L1_vs_ref"] * 12 / 60 * 0.45, "slope 1", fontsize=8, color=C["grey"])
+    b.text(12, 0.4 * v2["runs"]["strang"][0]["L1_vs_ref"] * (12 / 60) ** 2 * 0.35, "slope 2", fontsize=8, color=C["grey"])
     plain_log_x(b, [3.75, 7.5, 15, 30, 60])
-    b.set_xlabel("Time step $\\Delta t$ (d)"); b.set_ylabel("$L_1$ error vs. $\\Delta t$ = 0.94 d")
+    b.set_xlabel("Time step $\\Delta t$ (d)"); b.set_ylabel("$L_1$ splitting error")
     b.legend(loc="lower right"); letter(b, "b")
     fig.tight_layout(w_pad=2)
     M["V2"] = v2["runs"]
@@ -143,23 +148,23 @@ def fig4():
     fig, (a, b, c) = plt.subplots(1, 3, figsize=(W2, 2.5))
     P, G = ek["phreeqc"], ek["georttm"]["tvd_component"]
     x = np.array(P["x"])
-    for k, col, lab, sc in (("Mg", C["blue"], "Mg", 1e3), ("Ca", C["green"], "Ca", 1e3)):
-        a.plot(x, np.array(G[k]) * sc, color=col, label=lab)
-        a.plot(x[::2], np.array(P[k])[::2] * sc, "o", mfc="none", color=col, ms=3.5)
-    for k, col, lab, ls in (("calcite", C["orange"], "calcite", "--"), ("dolomite", C["red"], "dolomite", "-.")):
-        a.plot(x, np.array(G[k]) * 1e4, color=col, ls=ls, label=lab)
-        a.plot(x[::2], np.array(P[k])[::2] * 1e4, "s", mfc="none", color=col, ms=3.5)
-    a.set_xlabel("Distance (m)"); a.set_ylabel("mM, or 10$^{-4}$ mol kg$^{-1}$")
+    # all four quantities in one unit, mmol per kg of pore water (minerals per kg of water in the cell)
+    for k, col, lab, ls, mk in (("Mg", C["blue"], "Mg", "-", "o"), ("Ca", C["green"], "Ca", "-", "o"),
+                                ("calcite", C["orange"], "calcite", "--", "s"), ("dolomite", C["red"], "dolomite", "-.", "s")):
+        a.plot(x, np.array(G[k]) * 1e3, color=col, ls=ls, label=lab)
+        a.plot(x[::2], np.array(P[k])[::2] * 1e3, mk, mfc="none", color=col, ms=3.5)
+    a.set_xlabel("Distance (m)"); a.set_ylabel("mmol kg$^{-1}$ water")
     a.legend(loc="center right", bbox_to_anchor=(1.02, 0.5), fontsize=8, handlelength=1.8)
     a.margins(0.03); letter(a, "a")
     vv = v3["variants"]["tvd_component"]
     for lab, key, col, mk in (("1.9 yr", "end_of_injection", C["blue"], "o"), ("5.1 yr", "final", C["orange"], "^")):
         b.plot(vv[key]["x"], vv[key]["pH_georttm"], color=col, marker=mk, mfc="none", ms=3.5, markevery=[], label=lab)
         b.plot(vv[key]["x"], vv[key]["pH_phreeqc"], mk, mfc="none", color=col, ms=3.5)
-        c.plot(vv[key]["x"], vv[key]["mgs_georttm"], color=col)
-        c.plot(vv[key]["x"], vv[key]["mgs_phreeqc"], mk, mfc="none", color=col, ms=3.5)
+        vcell = 50.0 / len(vv[key]["x"])            # m3 per cell (50 m column, 1 m2 cross-section)
+        c.plot(vv[key]["x"], np.array(vv[key]["mgs_georttm"]) / vcell, color=col)
+        c.plot(vv[key]["x"], np.array(vv[key]["mgs_phreeqc"]) / vcell, mk, mfc="none", color=col, ms=3.5)
     b.set_xlabel("Distance (m)"); b.set_ylabel("pH"); b.legend(loc="lower right", fontsize=8, handlelength=1.8); letter(b, "b")
-    c.set_xlabel("Distance (m)"); c.set_ylabel("Magnesite (mol per cell)"); letter(c, "c")
+    c.set_xlabel("Distance (m)"); c.set_ylabel("Magnesite (mol m$^{-3}$ rock)"); letter(c, "c")
     fig.tight_layout(w_pad=1.5)
     M["EK"] = ek["errors"]; M["EK_wall"] = {k: v["wall"] for k, v in ek["georttm"].items()}
     M["EK_wall"]["phreeqc"] = ek["phreeqc"]["wall"]
@@ -420,7 +425,8 @@ def fig10():
     ff = [100 * base5["frac_mineralised"][-1]] + [100 * r["frac_mineralised"][-1] for r in sc]
     c.semilogx(fac, ff, "s-", color=C["red"], ms=3.5, mfc="none")
     c.axhline(88, color=C["grey"], ls=":", lw=0.8)
-    c.set_xlabel("Ca-silicate rate multiplier"); c.set_ylabel("DIC mineralised in 45 d (%)"); letter(c, "c")
+    c.set_xlabel("Ca-silicate rate factor"); c.set_ylabel("DIC mineralised in 45 d (%)"); letter(c, "c")
+    c.set_xlim(0.4, 2.5e5)
     fig.tight_layout(w_pad=1.2)
     M["oman"] = {"f_inj": om["f_inj_first_pull"], "field": om["field_first_pull"],
                  "runs": [{k: r[k] for k in r if k not in ("t_days", "frac_mineralised", "pH", "Mg_mM", "Ca_mM", "DIC_mM", "Si_mM")}

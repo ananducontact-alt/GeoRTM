@@ -1,5 +1,5 @@
 """
-GeoRTM 1D - Reactive Transport Engine (v1.2.0)
+GeoRTM 1D - Reactive Transport Engine (v1.2.1)
 ==============================================
 One-dimensional advection-dispersion-reaction model for CO2-charged water
 flowing through a mafic or ultramafic column.  Aqueous component totals are
@@ -43,7 +43,7 @@ from rtm_1d_transport import Grid1D, advect_disperse, darcy_flux_uniform, kozeny
 from mineralogy import (iron_speciation, volatile_budget, theoretical_rco2,
                         allocate_ultramafic_hydrous, MINERAL)
 
-__version__ = "1.2.0"
+__version__ = "1.2.1"
 MODEL_DIMENSIONALITY = "1D"
 IS_REACTIVE_TRANSPORT_MODEL = True
 TRANSPORT_SCHEME = ("Sequential non-iterative (default) or Strang operator splitting; explicit "

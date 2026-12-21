@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "georttm"
-version = "1.2.0"
+version = "1.2.1"
 description = "GeoRTM 1D: IPhreeqc-coupled one-dimensional reactive-transport model for CO2 mineralisation in mafic and ultramafic rocks"
 readme = "README.md"
 license = {text = "MIT"}
 authors = [{name = "Anandu S. Babu"}, {name = "Torel Samyuktha S"}, {name = "Jyotirmoy Mallik"}]
 requires-python = ">=3.9"
-dependencies = ["numpy", "pandas", "scipy", "matplotlib", "phreeqpy", "openpyxl"]
+dependencies = ["numpy", "pandas", "scipy", "matplotlib", "phreeqpy>=0.6", "openpyxl"]
 
 [project.optional-dependencies]
 gui = ["customtkinter"]

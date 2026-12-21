@@ -1,5 +1,18 @@
 # GeoRTM 1D — CHANGELOG
 
+## v1.2.1 (December 2026)
+
+No change to the model: every model function is identical to v1.2.0, and the stored
+results of v1.2.0 are unchanged except V2_decay.json.
+- Splitting test (paper/verification/v2_decay_splitting.py): every run, the reference
+  included, now uses the same transport sub-step (h = 0.234375 d), so that the difference
+  from the reference is the splitting error alone. Strang splitting now shows clean second
+  order (observed orders 1.99-2.05); sequential splitting is unchanged (0.95-1.21).
+- Figures: Fig. 2 (slope guides, sub-step note), Fig. 3 (one unit, mmol per kg of water, in
+  panel a; magnesite per m3 of rock in panel c), Fig. 9 (x-axis label of panel c).
+- pyproject.toml: PhreeqPy pinned to >= 0.6, the version used for the paper.
+- The tag of the earlier screening tool is renamed from v1 to v3.0-screening.
+
 ## v1.2.0 (December 2026)
 
 Numerics
